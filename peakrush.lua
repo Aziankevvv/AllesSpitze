@@ -11,6 +11,16 @@ local floor,abs,min,max=math.floor,math.abs,math.min,math.max
 local sub,rep,concat=string.sub,string.rep,table.concat
 -- One window, three independent towers. Values are dollars at the $9 stake.
 local names={"RUBY","COIN","CLOVER","STAR","STORM"}
+-- 60 equally likely stops split the remaining 65% exactly three ways.
+local weights={13,13,13,3,18}
+local totalWeight=0
+for _,weight in ipairs(weights) do totalWeight=totalWeight+weight end
+local function oddsLabel(sym)
+  local percent=weights[sym]*100/totalWeight
+  if percent==floor(percent) then return floor(percent).."%" end
+  -- Cobalt can inherit a decimal comma from the host JVM.
+  return string.format("%.2f",percent):gsub(",",".").."%"
+end
 local towerPay={8,17,27,39,54}
 local bonusPay={4,8,12,30,0}
 local function cost(g) return cfg.stakes[g.stake] end
@@ -19,9 +29,11 @@ local function fresh(stake)
   return {stake=stake or 1,levels={0,0,0},pot=0,due=0,paid=0,steps=0,free=0,sym=4}
 end
 local function roll()
-  local n=math.random(100)
-  if n<=81 then return 1+floor((n-1)/27) end
-  return n<=89 and 4 or 5
+  local n=math.random(totalWeight)
+  for sym,weight in ipairs(weights) do
+    if n<=weight then return sym end
+    n=n-weight
+  end
 end
 local function outcome(before,sym)
   local g=fresh(before.stake)
@@ -834,7 +846,7 @@ local function helpPage()
       local effects={"RUBY UP","COIN UP","CLOVER UP","ALL TOWERS UP","CLEAR OPEN POT"}
       wide(61,y+7,names[n],accents[n] or "0",53,1)
       wide(141,y+7,effects[n],"0",102)
-      wide(217,y+7,(n<=3 and "27" or n==4 and "8" or "11").."%","b",36)
+      wide(217,y+7,oddsLabel(n),"b",36)
     end
   else
     local rules={

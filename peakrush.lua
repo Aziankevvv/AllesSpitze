@@ -11,8 +11,8 @@ local floor,abs,min,max=math.floor,math.abs,math.min,math.max
 local sub,rep,concat=string.sub,string.rep,table.concat
 -- One window, three independent towers. Values are dollars at the $9 stake.
 local names={"RUBY","COIN","CLOVER","STAR","STORM"}
--- 60 equally likely stops split the remaining 65% exactly three ways.
-local weights={13,13,13,3,18}
+-- 300 equally likely stops split the remaining 74% exactly three ways.
+local weights={74,74,74,24,54}
 local totalWeight=0
 for _,weight in ipairs(weights) do totalWeight=totalWeight+weight end
 local function oddsLabel(sym)
